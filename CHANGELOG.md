@@ -11,6 +11,7 @@ Changes suggested in Jean Berrios's security review of December 9, 2026. The rev
 
 ### Changed
 - File integrity labels cut-off copies of core files. Some unzip tools and FTP clients shorten long paths and leave both the shortened copy and the full-length file, as found on a site with 21 such copies under `wp-includes/php-ai-client/`. When an unknown file's path is the start of an official core path and its MD5 matches that file's official checksum, it is reported as an info-level `core_cutoff` finding ("Cut-off copy of a core file … safe to delete") instead of an unknown file. Files whose contents don't match are reported as before.
+- Tested up to WordPress 7.2.
 
 ## [1.1.3]: 2026-11-19
 

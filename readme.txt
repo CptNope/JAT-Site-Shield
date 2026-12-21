@@ -2,7 +2,7 @@
 Contributors: cptnope, jeanberrios
 Tags: security, two-factor, login security, hardening, activity log
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1.4
 License: GPLv2 or later
@@ -180,6 +180,7 @@ The activity log stores IP addresses, browser user agents and usernames for secu
 = 1.1.4 =
 * New: "Hide author pages" option under Hardening (off by default). It sends /author/<username>/ pages and their feeds to the homepage, since their address shows the login name. Leave it off on multi-author blogs.
 * Changed: the file integrity scan recognizes cut-off copies of core files, left behind when an unzip tool or FTP client shortens long file names. When an unknown file's name is the start of an official core file's name and its contents match that file's official checksum, it is listed as a harmless duplicate that is safe to delete, instead of "Not part of WordPress".
+* Tested up to WordPress 7.2.
 * Thanks to Jean Berrios for the security review that suggested both changes.
 
 = 1.1.3 =
