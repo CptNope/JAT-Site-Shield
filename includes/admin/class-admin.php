@@ -823,6 +823,7 @@ class Admin {
 				<table class="form-table" role="presentation">
 					<?php $this->toggle( 'harden_xmlrpc', __( 'Block XML-RPC', 'jat-site-shield' ), Hardening::xmlrpc_needed() ? __( 'Jetpack is active and needs XML-RPC, so it stays on.', 'jat-site-shield' ) : __( 'Stops brute force and pingback abuse through xmlrpc.php.', 'jat-site-shield' ) ); ?>
 					<?php $this->toggle( 'harden_user_enum', __( 'Block username scanning', 'jat-site-shield' ) ); ?>
+					<?php $this->toggle( 'harden_author_pages', __( 'Hide author pages', 'jat-site-shield' ), __( 'Sends /author/<username>/ pages and their feeds to the homepage, because their address shows the login name. Leave off if your site has a multi-author blog that needs author pages.', 'jat-site-shield' ) ); ?>
 					<?php $this->toggle( 'harden_file_edit', __( 'Turn off the theme and plugin file editor', 'jat-site-shield' ), defined( 'DISALLOW_FILE_EDIT' ) && ! $s['harden_file_edit'] ? __( 'Already set in wp-config.php.', 'jat-site-shield' ) : '' ); ?>
 					<?php $this->toggle( 'harden_uploads_php', __( 'Block PHP in the uploads folder', 'jat-site-shield' ), __( 'Writes an .htaccess rule (Apache and LiteSpeed). On nginx-only hosts, ask the host to add the equivalent rule.', 'jat-site-shield' ) ); ?>
 					<tr><th scope="row"></th><td>
