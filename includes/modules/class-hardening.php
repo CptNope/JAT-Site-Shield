@@ -43,6 +43,10 @@ class Hardening {
 			add_filter( 'wp_sitemaps_add_provider', array( $this, 'drop_user_sitemap' ), 10, 2 );
 		}
 
+		if ( Settings::get( 'harden_author_pages' ) ) {
+			add_action( 'template_redirect', array( $this, 'block_author_pages' ), 1 );
+		}
+
 		if ( Settings::get( 'harden_headers' ) ) {
 			add_action( 'send_headers', array( $this, 'send_security_headers' ) );
 			add_action( 'admin_init', array( $this, 'send_security_headers' ) );
@@ -110,6 +114,21 @@ class Hardening {
 			wp_safe_redirect( home_url( '/' ), 301 );
 			exit;
 		}
+	}
+
+	/**
+	 * Send author archives and author feeds to the homepage.
+	 *
+	 * /author/<name>/ puts the login name in the address, so on sites without
+	 * a public multi-author blog these pages only help username guessing.
+	 */
+	public function block_author_pages() {
+		if ( ! is_author() || current_user_can( 'list_users' ) ) {
+			return;
+		}
+		Event_Log::log_throttled( 'harden.author_page_blocked', 'info', __( 'Redirected an author page to the homepage.', 'jat-site-shield' ) );
+		wp_safe_redirect( home_url( '/' ), 301 );
+		exit;
 	}
 
 	/**
