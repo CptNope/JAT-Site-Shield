@@ -2,6 +2,17 @@
 
 All notable changes to JAT Site Shield. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin uses [semantic versioning](https://semver.org/). The WordPress.org changelog in [readme.txt](readme.txt) is a shorter version of this file.
 
+## [1.1.4]: 2026-12-20
+
+Changes suggested in Jean Berrios's security review of December 9, 2026. The review found no vulnerabilities.
+
+### Added
+- **Hide author pages** (`harden_author_pages`, Hardening tab, off by default). Author archives (`/author/<username>/`) and their feeds redirect to the homepage for anyone who can't list users. Username scanning protection already blocked `?author=N`, the REST users list, oEmbed author fields and the users sitemap, but the author archive's address is itself the login name, and search engines index it. It is a separate option because multi-author blogs need these pages.
+
+### Changed
+- File integrity labels cut-off copies of core files. Some unzip tools and FTP clients shorten long paths and leave both the shortened copy and the full-length file, as found on a site with 21 such copies under `wp-includes/php-ai-client/`. When an unknown file's path is the start of an official core path and its MD5 matches that file's official checksum, it is reported as an info-level `core_cutoff` finding ("Cut-off copy of a core file … safe to delete") instead of an unknown file. Files whose contents don't match are reported as before.
+- Tested up to WordPress 7.2.
+
 ## [1.1.3]: 2026-11-19
 
 ### Fixed

@@ -303,6 +303,7 @@ class File_Integrity {
 				'core_missing'    => __( 'Missing core file', 'jat-site-shield' ),
 				'core_unknown'    => __( 'Not part of WordPress', 'jat-site-shield' ),
 				'core_leftover'   => __( 'Left over from an old update', 'jat-site-shield' ),
+				'core_cutoff'     => __( 'Cut-off copy of a core file', 'jat-site-shield' ),
 				'plugin_modified' => __( 'Modified plugin file', 'jat-site-shield' ),
 				'plugin_unknown'  => __( 'Not part of the plugin', 'jat-site-shield' ),
 				'uploads_php'     => __( 'PHP file in uploads', 'jat-site-shield' ),
@@ -317,6 +318,7 @@ class File_Integrity {
 			'core_missing'    => __( 'missing core files', 'jat-site-shield' ),
 			'core_unknown'    => __( 'unknown files in core folders', 'jat-site-shield' ),
 			'core_leftover'   => __( 'files left over from older WordPress versions', 'jat-site-shield' ),
+			'core_cutoff'     => __( 'cut-off copies of core files', 'jat-site-shield' ),
 			'plugin_modified' => __( 'modified plugin files', 'jat-site-shield' ),
 			'plugin_unknown'  => __( 'unknown PHP files in plugins', 'jat-site-shield' ),
 			'uploads_php'     => __( 'PHP files in uploads', 'jat-site-shield' ),
@@ -529,8 +531,17 @@ class File_Integrity {
 				if ( isset( $sums[ $rel ] ) ) {
 					continue;
 				}
+				$original = isset( $leftovers[ $rel ] ) ? false : self::cutoff_original( $rel, $file->getPathname(), $sums );
 				if ( isset( $leftovers[ $rel ] ) ) {
 					$findings[] = self::finding( $file->getPathname(), 'core_leftover', 'info', __( 'Listed by WordPress as removed in an older update; safe to delete.', 'jat-site-shield' ) );
+				} elseif ( $original ) {
+					$findings[] = self::finding(
+						$file->getPathname(),
+						'core_cutoff',
+						'info',
+						/* translators: %s: path of the official core file */
+						sprintf( __( 'Cut-off duplicate of %s (same contents, shortened name). Harmless; safe to delete.', 'jat-site-shield' ), $original )
+					);
 				} elseif ( preg_match( self::PHP_EXT, $rel ) ) {
 					$findings[] = self::finding( $file->getPathname(), 'core_unknown', 'critical' );
 				} elseif ( 'error_log' !== basename( $rel ) ) {
@@ -552,6 +563,38 @@ class File_Integrity {
 			'findings' => $findings,
 			'note'     => '',
 		);
+	}
+
+	/**
+	 * Whether an unknown core file is a copy of an official file whose name got cut short.
+	 *
+	 * Some unzip tools and FTP clients truncate long paths (often at 90 or 100
+	 * characters) and leave both the shortened copy and the full-length file.
+	 * The copy counts as harmless only when its path is the start of an official
+	 * path and its contents match that file's official checksum.
+	 *
+	 * @param string $rel  Path relative to the WordPress root.
+	 * @param string $abs  Absolute path.
+	 * @param array  $sums Official checksums, path => md5.
+	 * @return string|false The official path it duplicates, or false.
+	 */
+	private static function cutoff_original( $rel, $abs, array $sums ) {
+		if ( strlen( $rel ) < 40 ) {
+			return false;
+		}
+		$md5 = null;
+		foreach ( $sums as $path => $expected ) {
+			if ( strlen( $path ) <= strlen( $rel ) || 0 !== strpos( $path, $rel ) ) {
+				continue;
+			}
+			if ( null === $md5 ) {
+				$md5 = (string) md5_file( $abs );
+			}
+			if ( '' !== $md5 && in_array( $md5, (array) $expected, true ) ) {
+				return $path;
+			}
+		}
+		return false;
 	}
 
 	/**
