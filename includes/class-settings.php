@@ -50,6 +50,7 @@ class Settings {
 			// Hardening.
 			'harden_xmlrpc'         => true,
 			'harden_user_enum'      => true,
+			'harden_author_pages'   => false,
 			'harden_file_edit'      => true,
 			'harden_headers'        => true,
 			'harden_hsts'           => false,
