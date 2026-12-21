@@ -4,7 +4,7 @@ Tags: security, two-factor, login security, hardening, activity log
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -177,6 +177,11 @@ The activity log stores IP addresses, browser user agents and usernames for secu
 
 == Changelog ==
 
+= 1.1.4 =
+* New: "Hide author pages" option under Hardening (off by default). It sends /author/<username>/ pages and their feeds to the homepage, since their address shows the login name. Leave it off on multi-author blogs.
+* Changed: the file integrity scan recognizes cut-off copies of core files, left behind when an unzip tool or FTP client shortens long file names. When an unknown file's name is the start of an official core file's name and its contents match that file's official checksum, it is listed as a harmless duplicate that is safe to delete, instead of "Not part of WordPress".
+* Thanks to Jean Berrios for the security review that suggested both changes.
+
 = 1.1.3 =
 * Fixed: the file integrity scan no longer reports PHP data files whose first statement is exit or die, such as Independent Analytics' iawp-click-config.php, which that plugin rewrites after every plugin update. Nothing in such a file can run. A file with any code before the exit is still reported.
 
@@ -207,6 +212,9 @@ The activity log stores IP addresses, browser user agents and usernames for secu
 * First release: login lockouts, generic login errors, custom login address, two-factor authentication with backup codes, hardening, activity log, email alerts, file integrity scanning and WP-CLI commands.
 
 == Upgrade Notice ==
+
+= 1.1.4 =
+Adds an option to hide author pages and labels cut-off copies of core files as harmless. Includes the 1.1.3 fix for repeat alerts about Independent Analytics' click tracking file.
 
 = 1.1.3 =
 Stops repeat file integrity alerts for harmless PHP data files, like Independent Analytics' click tracking config.
